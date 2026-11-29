@@ -44,16 +44,6 @@ from domaine.services.comptes import (
 )
 
 
-class VueFormulaireFrancais:
-    """Les vues génériques de Django nomment leur formulaire 'form' ;
-    les gabarits du club l'attendent sous 'formulaire'."""
-
-    def get_context_data(self, **kwargs):
-        contexte = super().get_context_data(**kwargs)
-        contexte["formulaire"] = contexte["form"]
-        return contexte
-
-
 def accueil(requete: HttpRequest) -> HttpResponse:
     """Page d'accueil : décompte des comptes"""
     nombre = compter_comptes(depot_comptes())
@@ -74,7 +64,7 @@ def _envoyer_courriel_confirmation(requete: HttpRequest, courriel: str) -> None:
         requete,
     )
     send_mail(
-        "Confirmez votre compte EscaManager, SCB Escalade",
+        "Confirmez votre compte SCB Escalade",
         corps,
         settings.DEFAULT_FROM_EMAIL,
         [courriel],
@@ -103,7 +93,7 @@ def inscription(requete: HttpRequest) -> HttpResponse:
                 return redirect("inscription_envoyee")
     else:
         formulaire = FormulaireInscription()
-    return render(requete, "comptes/inscription.html", {"formulaire": formulaire})
+    return render(requete, "comptes/inscription.html", {"form": formulaire})
 
 
 def inscription_envoyee(requete: HttpRequest) -> HttpResponse:
@@ -138,7 +128,7 @@ def confirmer_inscription(requete: HttpRequest, jeton: str) -> HttpResponse:
     return redirect("connexion")
 
 
-class Connexion(VueFormulaireFrancais, LoginView):
+class Connexion(LoginView):
     """Connexion : refus générique, invitation dédiée aux comptes non
     confirmés."""
 
@@ -158,7 +148,7 @@ def espace(requete: HttpRequest) -> HttpResponse:
     return render(requete, "comptes/espace.html")
 
 
-class DemandeReinitialisation(VueFormulaireFrancais, PasswordResetView):
+class DemandeReinitialisation(PasswordResetView):
     """Demande de réinitialisation : réponse neutre, connue ou non."""
 
     template_name = "comptes/reinitialisation/demande.html"
@@ -174,7 +164,7 @@ class ReinitialisationEnvoyee(PasswordResetDoneView):
     template_name = "comptes/reinitialisation/envoyee.html"
 
 
-class NouveauMotDePasse(VueFormulaireFrancais, PasswordResetConfirmView):
+class NouveauMotDePasse(PasswordResetConfirmView):
     """Choix du nouveau mot de passe ; la sauvegarde passe par le
     service du domaine depuis le formulaire."""
 

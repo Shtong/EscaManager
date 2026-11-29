@@ -6,11 +6,11 @@
   <h1>Connexion</h1>
   <form method="post" class="formulaire">
     {% csrf_token %}
-    {% if formulaire.non_field_errors %}
-      <div class="erreurs-formulaire">{{ formulaire.non_field_errors }}</div>
+    {% if form.non_field_errors %}
+      <div class="erreurs-formulaire">{{ form.non_field_errors }}</div>
     {% endif %}
     <input type="hidden" name="next" value="{{ next }}">
-    {% for champ in formulaire %}
+    {% for champ in form %}
       <div class="champ">
         {{ champ.label_tag }}
         {{ champ }}

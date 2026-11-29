@@ -10,7 +10,7 @@
   </p>
   <form method="post" class="formulaire">
     {% csrf_token %}
-    {% for champ in formulaire %}
+    {% for champ in form %}
       <div class="champ">
         {{ champ.label_tag }}
         {{ champ }}

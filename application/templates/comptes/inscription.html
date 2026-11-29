@@ -5,15 +5,14 @@
 {% block contenu %}
   <h1>Créer un compte</h1>
   <p class="introduction">
-    Votre compte servira à suivre vos adhésions au club. L'adresse de
-    courriel est la seule information demandée.
+    Votre compte servira à suivre vos adhésions au club.
   </p>
   <form method="post" class="formulaire">
     {% csrf_token %}
-    {% if formulaire.non_field_errors %}
-      <div class="erreurs-formulaire">{{ formulaire.non_field_errors }}</div>
+    {% if form.non_field_errors %}
+      <div class="erreurs-formulaire">{{ form.non_field_errors }}</div>
     {% endif %}
-    {% for champ in formulaire %}
+    {% for champ in form %}
       <div class="champ">
         {{ champ.label_tag }}
         {{ champ }}
