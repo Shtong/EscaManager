@@ -1,8 +1,4 @@
-"""Formulaires du parcours des comptes.
-
-Libellés, aide et erreurs en français direct. Toute écriture passe par
-un service du domaine ; la présence d'un compte se lit par le port.
-"""
+"""Formulaires du parcours des comptes."""
 
 from typing import ClassVar
 
@@ -22,9 +18,6 @@ MESSAGE_COURRIEL_DEJA_UTILISE = "Un compte existe déjà avec cette adresse de c
 
 
 class FormulaireInscription(forms.Form):
-    """Inscription : une adresse et deux fois le mot de passe ; l'erreur
-    de doublon vient du service du domaine, attrapée par la vue."""
-
     courriel = forms.EmailField(
         label="Adresse de courriel",
         max_length=254,
@@ -49,7 +42,7 @@ class FormulaireInscription(forms.Form):
             self.add_error(
                 "confirmation",
                 ValidationError(
-                    "Les deux mots de passe ne concordent pas.",
+                    "Les deux mots de passe sont différents.",
                     code="password_mismatch",
                 ),
             )
@@ -58,8 +51,7 @@ class FormulaireInscription(forms.Form):
 
 class FormulaireConnexion(AuthenticationForm):
     """Connexion : échec générique sans révéler l'existence d'un compte ;
-    un compte inscrit mais non confirmé reçoit une invitation à
-    confirmer, sans aucun indice sur le mot de passe."""
+    un compte inscrit mais non confirmé reçoit une invitation à confirmer."""
 
     username = forms.EmailField(
         label="Adresse de courriel",
@@ -89,9 +81,7 @@ class FormulaireConnexion(AuthenticationForm):
                 self.request, username=courriel, password=mot_de_passe
             )
             if self.user_cache is None:
-                # Le refus est générique, sauf pour un compte inscrit mais
-                # pas encore confirmé, invité à confirmer quel que soit le
-                # mot de passe fourni : aucun indice sur sa validité.
+                # Un cas particulier à gérer pour les comptes créés mais pas encore confirmés
                 compte = depot_comptes().trouver(courriel)
                 if compte is not None and not compte.actif:
                     raise ValidationError(
@@ -104,9 +94,6 @@ class FormulaireConnexion(AuthenticationForm):
 
 
 class FormulaireDemandeReinitialisation(PasswordResetForm):
-    """Demande de réinitialisation : la réponse est neutre, l'adresse
-    soit connue, soit non."""
-
     email = forms.EmailField(
         label="Adresse de courriel",
         max_length=254,
@@ -115,12 +102,11 @@ class FormulaireDemandeReinitialisation(PasswordResetForm):
 
 
 class FormulaireNouveauMotDePasse(SetPasswordForm):
-    """Choix du nouveau mot de passe : la sauvegarde passe par le service
-    du domaine, jamais par l'ORM depuis le formulaire."""
+    """Choix du nouveau mot de passe"""
 
     error_messages: ClassVar[dict[str, str]] = {
         **SetPasswordForm.error_messages,
-        "password_mismatch": "Les deux mots de passe ne concordent pas.",
+        "password_mismatch": "Les deux mots de passe sont différents.",
     }
     new_password1 = forms.CharField(
         label="Nouveau mot de passe",
@@ -134,9 +120,6 @@ class FormulaireNouveauMotDePasse(SetPasswordForm):
     )
 
     def save(self, commit: bool = True):
-        """Écriture unique : le service du domaine change le mot de
-        passe, dans une transaction portée par le dépôt ; sans commit,
-        aucune écriture. Le compte est retourné, contrat du parent."""
         if commit:
             reinitialiser_mot_de_passe(
                 depot_comptes(),

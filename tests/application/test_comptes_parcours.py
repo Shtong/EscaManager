@@ -374,7 +374,7 @@ def test_demande_de_reinitialisation_neutre(client) -> None:
 
     page = client.get(reverse("reinitialisation_envoyee"))
     contenu = _contenu(page)
-    assert "Si un compte actif existe avec cette adresse" in contenu
+    assert "Si un compte existe avec cette adresse" in contenu
     assert COURRIEL not in contenu
     assert "inconnu@scb-escalade.fr" not in contenu
 
