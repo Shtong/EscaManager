@@ -1,0 +1,13 @@
+Bonjour,
+
+Une demande de réinitialisation du mot de passe de votre compte
+SCB Escalade vient d'être faite pour cette adresse de courriel.
+
+Ouvrez ce lien pour choisir un nouveau mot de passe :
+
+{{ protocol }}://{{ domain }}{% url 'reinitialisation_nouveau_mot_de_passe' uidb64=uid token=token %}
+
+Si vous n'êtes pas à l'origine de cette demande, vous pouvez ignorer ce message :
+votre mot de passe actuel restera inchangé.
+
+Le club SCB Escalade

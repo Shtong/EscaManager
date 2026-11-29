@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block titre %}Créer un compte{% endblock %}
+
+{% block contenu %}
+  <h1>Créer un compte</h1>
+  <p class="introduction">
+    Votre compte servira à suivre vos adhésions au club.
+  </p>
+  <form method="post" class="formulaire">
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+      <div class="erreurs-formulaire">{{ form.non_field_errors }}</div>
+    {% endif %}
+    {% for champ in form %}
+      <div class="champ">
+        {{ champ.label_tag }}
+        {{ champ }}
+        {{ champ.errors }}
+      </div>
+    {% endfor %}
+    <button type="submit">Créer mon compte</button>
+  </form>
+  <p class="apres-formulaire">
+    Vous avez déjà un compte ?
+    <a href="{% url 'connexion' %}">Connectez-vous</a>.
+  </p>
+{% endblock %}
