@@ -30,9 +30,9 @@ from application.comptes.forms import (
     FormulaireNouveauMotDePasse,
 )
 from application.comptes.jetons import (
-    VALIDITE_CONFIRMATION,
     fabriquer_jeton_confirmation,
     lire_jeton_confirmation,
+    validite_heures_confirmation,
 )
 from application.config.composition import depot_comptes
 from domaine.requetes import compter_comptes
@@ -61,7 +61,7 @@ def accueil(requete: HttpRequest) -> HttpResponse:
 
 
 def _envoyer_courriel_confirmation(requete: HttpRequest, courriel: str) -> None:
-    """Courriel de confirmation : lien signé valable 72 heures, corps
+    """Courriel de confirmation : lien signé à validité limitée, corps
     rendu depuis le gabarit."""
     jeton = fabriquer_jeton_confirmation(courriel)
     lien = requete.build_absolute_uri(reverse("confirmer_inscription", args=[jeton]))
@@ -69,7 +69,7 @@ def _envoyer_courriel_confirmation(requete: HttpRequest, courriel: str) -> None:
         "courriels/confirmation.html",
         {
             "lien": lien,
-            "validite_heures": int(VALIDITE_CONFIRMATION.total_seconds() // 3600),
+            "validite_heures": validite_heures_confirmation(),
         },
         requete,
     )
@@ -108,7 +108,11 @@ def inscription(requete: HttpRequest) -> HttpResponse:
 
 def inscription_envoyee(requete: HttpRequest) -> HttpResponse:
     """Avis d'envoi du courriel de confirmation."""
-    return render(requete, "comptes/inscription_envoyee.html")
+    return render(
+        requete,
+        "comptes/inscription_envoyee.html",
+        {"validite_heures": validite_heures_confirmation()},
+    )
 
 
 def confirmer_inscription(requete: HttpRequest, jeton: str) -> HttpResponse:
@@ -117,11 +121,19 @@ def confirmer_inscription(requete: HttpRequest, jeton: str) -> HttpResponse:
     d'échec pour un jeton altéré, expiré ou un compte inconnu."""
     courriel = lire_jeton_confirmation(jeton)
     if courriel is None:
-        return render(requete, "comptes/confirmer_echec.html")
+        return render(
+            requete,
+            "comptes/confirmer_echec.html",
+            {"validite_heures": validite_heures_confirmation()},
+        )
     try:
         confirmer_compte(depot_comptes(), courriel)
     except CompteInconnu:
-        return render(requete, "comptes/confirmer_echec.html")
+        return render(
+            requete,
+            "comptes/confirmer_echec.html",
+            {"validite_heures": validite_heures_confirmation()},
+        )
     messages.success(requete, "Votre compte est confirmé : connectez-vous.")
     return redirect("connexion")
 

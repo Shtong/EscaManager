@@ -14,7 +14,10 @@ from django.core import mail
 from django.test import Client
 from django.urls import reverse
 
-from application.comptes.jetons import fabriquer_jeton_confirmation
+from application.comptes.jetons import (
+    fabriquer_jeton_confirmation,
+    validite_heures_confirmation,
+)
 from application.comptes.models import CompteDjango
 from application.config.composition import depot_comptes
 from domaine.services.comptes import confirmer_compte, inscrire_compte
@@ -231,6 +234,18 @@ def test_confirmation_invalide_page_echec(client) -> None:
         assert "Ce lien ne fonctionne pas" in contenu
         assert reverse("connexion") in contenu
         assert reverse("inscription") in contenu
+
+
+def test_la_duree_affichee_derive_de_la_constante(client) -> None:
+    """L'avis d'envoi et la page d'échec affichent la validité du lien
+    depuis la constante : aucune durée codée en dur dans les gabarits."""
+    validite = f"{validite_heures_confirmation()} heures"
+
+    reponse = client.get(reverse("inscription_envoyee"))
+    assert validite in _contenu(reponse)
+
+    reponse = client.get("/comptes/confirmer/jeton-factice/")
+    assert validite in _contenu(reponse)
 
 
 def test_espace_sans_session_redirige_vers_connexion(client) -> None:
