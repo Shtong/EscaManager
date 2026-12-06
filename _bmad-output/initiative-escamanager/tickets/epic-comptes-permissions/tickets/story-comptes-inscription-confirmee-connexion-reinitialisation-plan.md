@@ -3,7 +3,7 @@ title: 'Comptes : inscription confirmée, connexion, réinitialisation'
 type: feature
 ticket: 2
 created: '2026-11-25'
-status: built
+status: done
 baseline_revision: 'b8b2868d32e6c1c4f3c9d4eebe96f4e80144cc15'
 route: full
 route_source: auto
@@ -101,6 +101,7 @@ context: ['H:/EscaManager/_bmad-output/initiative-escamanager/architecture-escam
 - 25/11/2026 — décision humaine au terme de la story : aucune politique de complexité des mots de passe pour l'instant (`AUTH_PASSWORD_VALIDATORS` vide, le formulaire d'inscription n'appelle pas le pipeline de validation, celui de la réinitialisation l'appelle sur une liste vide) ; le choix des règles est consigné au registre du travail différé, à traiter avant la mise en production.
 - 25/11/2026 — piège préexistant corrigé par l'implémenteur dans `comptes/apps.py` : Django ne charge que `models.py`, or les modèles vivent dans `modeles.py` (nom français) ; sans la surcharge de `import_models`, le registre ignorait l'app et `makemigrations` restait aveugle. À répliquer dans les apps futures (saisons, adhésions, membres, fédération).
 - 29/11/2026 — durée de confirmation affichée partout depuis la constante : accesseur `validite_heures_confirmation` dans `jetons.py`, avis d'envoi et page d'échec rendus avec `{{ validite_heures }}`, docstrings renvoyées au nom de la constante, test épingle le câblage. Le même jour, décision humaine : la page « Courriel envoyé » garde la prose « Si un compte existe avec cette adresse » (sans « actif »), retouche manuelle acceptée en connaissance de cause ; le comportement (courriel uniquement aux comptes confirmés) ne change pas, le test épinglé suit la nouvelle prose.
+- 29/11/2026 — clôture : PR #3 fusionnée dans main (39e3ac0) après CI verte et revue humaine, courriels relus par l'humain (marque SCB Escalade, coquilles corrigées, 165375d) ; suite complète repassée verte sur main le jour même (26 tests domaine à 100 pour cent de couverture, 22 tests application sur MySQL, ruff, mypy strict, makemigrations --check).
 - 25/11/2026 — décision humaine (amendement d'ossature, memlog et ligne Nommage à jour) : les fichiers du squelette Django reprennent leurs noms standard ; le français s'applique au vocabulaire du club (symboles, apps, URLs, interface) et aux modules sans équivalent Django. Appliqué au code : `modeles.py` → `models.py`, `vues.py` → `views.py`, `formulaires.py` → `forms.py`, `gabarits/` → `templates/`, surcharge `import_models` supprimée de `apps.py` (Django auto-découvre `models.py`), imports, réglages, garde AD-3 et README mis à jour ; l'entrée précédente « à répliquer dans les apps futures » est sans objet désormais.
 - 25/11/2026 — ajouts hors liste exigés par la matrice ou par Django : gabarit `comptes/inscription_envoyee.html` (la « page d'avis » de l'inscription), app et middleware `django.contrib.messages` (le plan citait le context processor et le bloc messages), `EMAIL_FIELD = "courriel"`, kwargs `uidb64`/`token` du protocole de réinitialisation.
 - 25/11/2026 — les deux comptes de la base locale de développement ont reçu `password=''` lors de la migration d'altération : hachage inutilisable (`check_password` retourne faux), sans effet sur le parcours ni les tests.
